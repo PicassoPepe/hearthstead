@@ -1,10 +1,12 @@
 import { createHmac } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { parseInboundEmail } from "@/adapters/email/inbound";
 import { ResendEmailProvider, setResendFetch } from "@/adapters/email/resend";
 import { secretsMatch, verifyResendSignature } from "@/adapters/email/signature";
 import { WorkersAiProvider } from "@/adapters/llm/workers-ai";
-import { kentuckyDay, NIGHTLY_CRON, scheduledJob } from "@/server/jobs/scheduled";
+import { kentuckyDay, MINUTELY_CRON, NIGHTLY_CRON, scheduledJob } from "@/server/jobs/scheduled";
 import { aiProbe, assembleHealth, emailProbe } from "@/server/ops/public-health";
 import type { PrismaClient } from "@prisma/client";
 
@@ -95,9 +97,19 @@ describe("Workers AI binding provider", () => {
 
 describe("cron schedule", () => {
   it("maps the two Cloudflare triggers and ignores anything else", () => {
+    expect(MINUTELY_CRON).toBe("*/15 * * * *");
+    expect(NIGHTLY_CRON).toBe("15 7 * * *");
+    expect(scheduledJob(MINUTELY_CRON)).toBe("minutely");
     expect(scheduledJob(NIGHTLY_CRON)).toBe("nightly");
-    expect(scheduledJob("* * * * *")).toBe("minutely");
+    expect(scheduledJob("* * * * *")).toBeNull();
     expect(scheduledJob("0 0 * * *")).toBeNull();
+  });
+
+  it("keeps the Worker triggers on the 15-minute job and the daily job", () => {
+    const wrangler = readFileSync(join(__dirname, "../../wrangler.jsonc"), "utf8");
+    expect(wrangler).toContain(`"${MINUTELY_CRON}"`);
+    expect(wrangler).toContain(`"${NIGHTLY_CRON}"`);
+    expect(wrangler).not.toContain('"* * * * *"');
   });
 
   it("uses the Kentucky calendar day, including after midnight UTC", () => {

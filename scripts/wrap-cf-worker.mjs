@@ -34,6 +34,7 @@ export default {
     return nextWorker.fetch(request, env, ctx);
   },
   async scheduled(event, env, ctx) {
+    // Any trigger other than the nightly cron is the frequent job (every 15 minutes).
     const job = event.cron === NIGHTLY ? "nightly" : "minutely";
     const target = env.WORKER_SELF_REFERENCE;
     if (!target || typeof target.fetch !== "function") {
