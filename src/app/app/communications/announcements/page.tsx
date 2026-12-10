@@ -16,7 +16,7 @@ const fmt = (d: Date) => d.toLocaleString("en-US", { month: "short", day: "numer
 export default async function AnnouncementsPage() {
   const ctx = await requireContext();
   if (!can(ctx.permissions, "communications", "view")) return <Forbidden what="communications" />;
-  // The worker sends scheduled announcements every minute; this catches up if it isn't running.
+  // The background job sends scheduled announcements; this catches up if it has not run yet.
   if (can(ctx.permissions, "communications", "edit")) await sendDueAnnouncements(ctx.db);
   const [list, props, usage, stats] = await Promise.all([
     ctx.db.announcement.findMany({ where: { deletedAt: null }, orderBy: { createdAt: "desc" }, take: 100 }),

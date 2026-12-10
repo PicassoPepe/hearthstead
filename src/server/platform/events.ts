@@ -58,7 +58,7 @@ let fetcher: Fetcher = (url, init) => fetch(url, { ...init, signal: AbortSignal.
 /** Tests swap the HTTP client. */
 export function setWebhookFetcher(f: Fetcher) { fetcher = f; }
 
-/** Attempt every due delivery (optionally only one event's). Called inline and by the minutely worker. */
+/** Attempt every due delivery (optionally only one event's). Called inline and by the background job. */
 export async function deliverDue(db: ScopedDb, eventId?: string, now = new Date()) {
   const due = await db.webhookDelivery.findMany({ where: { status: { in: ["PENDING", "FAILED"] }, nextAttemptAt: { lte: now }, ...(eventId ? { eventId } : {}) }, include: { endpoint: true }, take: 100 });
   let ok = 0;

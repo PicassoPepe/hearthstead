@@ -37,7 +37,7 @@ in. Database, file storage, and the background jobs:
 | Database | Neon project `rough-wind-47929745` (US East Ohio, database `deedwood`). `DATABASE_ADMIN_URL` is the direct host as `deedwood_owner`. `DATABASE_URL` is the pooled `-pooler` host as `deedwood_app`. |
 | Files | R2 bucket `deedwood-uploads`, through the app's existing S3 adapter |
 | Mail | Resend over HTTPS (`EMAIL_PROVIDER=resend`). SMTP is only for a local Mailpit. |
-| Jobs | Cron `* * * * *` and `15 7 * * *` UTC. No Redis. |
+| Jobs | Cron `*/15 * * * *` (announcements, webhook retries, AI agents) and `15 7 * * *` UTC (nightly). No Redis. |
 | AI | Workers AI binding, Groq if that is out of quota |
 
 Deploy is GitHub → Actions → **Deploy to Cloudflare** (run it by hand until the secrets in

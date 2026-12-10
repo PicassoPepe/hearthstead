@@ -3,8 +3,8 @@ import { runBackup } from "@/server/ops/backup-job";
 import { recordError } from "@/server/ops/errors";
 import { runMinutelyForAllOrgs, runNightlyForAllOrgs } from "./runner";
 
-/** Cloudflare Cron Triggers. Nightly is 02:15 America/Kentucky/Monticello in winter (EST, UTC-5). */
-export const MINUTELY_CRON = "* * * * *";
+/** Cloudflare Cron Triggers. The frequent job is every 15 minutes. Nightly is 02:15 America/Kentucky/Monticello in winter (EST, UTC-5). */
+export const MINUTELY_CRON = "*/15 * * * *";
 export const NIGHTLY_CRON = "15 7 * * *";
 export const NIGHTLY_TZ = "America/Kentucky/Monticello";
 
@@ -20,7 +20,7 @@ export function kentuckyDay(now = new Date()): string {
 }
 
 /**
- * Minutely: announcements, webhook retries, AI agents.
+ * Every 15 minutes: announcements, webhook retries, AI agents.
  * Nightly: backup, then the existing nightly runners. License check-in is skipped — that is only
  * for a computer install. Idempotent via JobRun (Workers have no disk to stamp).
  */

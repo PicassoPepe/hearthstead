@@ -21,7 +21,9 @@
   // Optional later: Hyperdrive to the direct (non-pooler) host as deedwood_app, using the
   // password already on that role. Do not invent a new password. Then uncomment:
   // "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<from wrangler hyperdrive create>" }],
-  "triggers": { "crons": ["* * * * *", "15 7 * * *"] },
+  // Every 15 minutes, not every minute. Each run wakes Neon, and the free plan
+  // suspends compute after 5 idle minutes. Nightly stays 02:15 Kentucky time.
+  "triggers": { "crons": ["*/15 * * * *", "15 7 * * *"] },
   "vars": {
     "STORAGE_PROVIDER": "s3",
     "S3_BUCKET": "deedwood-uploads",

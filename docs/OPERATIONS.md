@@ -14,7 +14,7 @@ Cloudflare account: the same account as Oozlings. DeedWood does not have its own
 | Workers AI binding | `AI` |
 | R2 binding | `UPLOADS` (the app still uploads through the S3 adapter; the binding is there for later) |
 | Hyperdrive | Not created. Optional later. See below. |
-| Cron | `* * * * *` (every minute, UTC) and `15 7 * * *` (02:15 America/Kentucky/Monticello in winter EST; 03:15 during EDT) |
+| Cron | `*/15 * * * *` (every 15 minutes, UTC: due announcements, webhook retries, AI agents) and `15 7 * * *` (02:15 America/Kentucky/Monticello in winter EST; 03:15 during EDT) |
 | Neon project | `rough-wind-47929745` |
 | Neon region | US East (Ohio), `aws-us-east-2` |
 | Neon database | `deedwood` (Postgres 18) |

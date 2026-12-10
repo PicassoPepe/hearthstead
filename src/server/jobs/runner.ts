@@ -17,7 +17,11 @@ export async function runNightlyForAllOrgs(opts: { admin: PrismaClient; app: Pri
   return out;
 }
 
-/** Every minute: send scheduled announcements that are due, for every organization. */
+/**
+ * Due announcements, webhook retries, and AI agents, for every organization.
+ * Cloudflare calls this every 15 minutes. Rows are selected with `lte: now` (or still-open work),
+ * so a longer gap delays them and does not skip them.
+ */
 export async function runMinutelyForAllOrgs(opts: { admin: PrismaClient; app: PrismaClient }): Promise<number> {
   const { sendDueAnnouncements } = await import("@/server/comms/announcements");
   const due = await opts.admin.announcement.findMany({ where: { status: "SCHEDULED", scheduledFor: { lte: new Date() }, deletedAt: null }, select: { organizationId: true }, distinct: ["organizationId"] });
@@ -27,7 +31,7 @@ export async function runMinutelyForAllOrgs(opts: { admin: PrismaClient; app: Pr
   const { deliverDue } = await import("@/server/platform/events");
   const hooks = await opts.admin.webhookDelivery.findMany({ where: { status: { in: ["PENDING", "FAILED"] }, nextAttemptAt: { lte: new Date() } }, select: { organizationId: true }, distinct: ["organizationId"] });
   for (const h of hooks) await deliverDue(createScopedClient(opts.app, { orgId: h.organizationId, userId: null }));
-  // Agents (receptionist replies are time-sensitive, so they run every minute).
+  // Agents. Unread messages and open requests stay until a run handles them.
   const { runAgents } = await import("@/server/ai/agents");
   const agentOrgs = await opts.admin.agentConfig.findMany({ where: { enabled: true }, select: { organizationId: true }, distinct: ["organizationId"] });
   for (const a of agentOrgs) await runAgents(createScopedClient(opts.app, { orgId: a.organizationId, userId: null })).catch((e: unknown) => console.error("[agents]", e));

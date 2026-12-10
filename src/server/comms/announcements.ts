@@ -106,7 +106,7 @@ export async function sendAnnouncement(db: ScopedDb, id: string) {
   return { id: a.id, sent, failed, skipped };
 }
 
-/** Called every minute by the worker (and opportunistically): send scheduled announcements that are due. */
+/** Send scheduled announcements that are due. The background job and the announcements page both call this. */
 export async function sendDueAnnouncements(db: ScopedDb, now = new Date()) {
   const due = await db.announcement.findMany({ where: { status: "SCHEDULED", scheduledFor: { lte: now }, deletedAt: null } });
   for (const a of due) await sendAnnouncement(db, a.id);
