@@ -97,18 +97,21 @@ describe("Workers AI binding provider", () => {
 
 describe("cron schedule", () => {
   it("maps the two Cloudflare triggers and ignores anything else", () => {
-    expect(MINUTELY_CRON).toBe("*/15 * * * *");
+    expect(MINUTELY_CRON).toBe("0 * * * *");
     expect(NIGHTLY_CRON).toBe("15 7 * * *");
+    expect(MINUTELY_CRON.split(" ")[0]).not.toBe(NIGHTLY_CRON.split(" ")[0]);
     expect(scheduledJob(MINUTELY_CRON)).toBe("minutely");
     expect(scheduledJob(NIGHTLY_CRON)).toBe("nightly");
+    expect(scheduledJob("*/15 * * * *")).toBeNull();
     expect(scheduledJob("* * * * *")).toBeNull();
     expect(scheduledJob("0 0 * * *")).toBeNull();
   });
 
-  it("keeps the Worker triggers on the 15-minute job and the daily job", () => {
+  it("keeps the Worker triggers on the hourly job and the daily job", () => {
     const wrangler = readFileSync(join(__dirname, "../../wrangler.jsonc"), "utf8");
     expect(wrangler).toContain(`"${MINUTELY_CRON}"`);
     expect(wrangler).toContain(`"${NIGHTLY_CRON}"`);
+    expect(wrangler).not.toContain('"*/15 * * * *"');
     expect(wrangler).not.toContain('"* * * * *"');
   });
 
