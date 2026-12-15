@@ -19,7 +19,7 @@ export async function runNightlyForAllOrgs(opts: { admin: PrismaClient; app: Pri
 
 /**
  * Due announcements, webhook retries, and AI agents, for every organization.
- * Cloudflare calls this every 15 minutes. Rows are selected with `lte: now` (or still-open work),
+ * Cloudflare calls this once an hour. Rows are selected with `lte: now` (or still-open work),
  * so a longer gap delays them and does not skip them.
  */
 export async function runMinutelyForAllOrgs(opts: { admin: PrismaClient; app: PrismaClient }): Promise<number> {

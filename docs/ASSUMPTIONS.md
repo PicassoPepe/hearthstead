@@ -203,7 +203,7 @@ Decisions made without asking, per the brief. Each can be changed later.
   tasks. Writes go through the same domain services as the app, so ledger rules always apply.
 - Webhooks are signed Stripe-style (`t=…,v1=HMAC-SHA256(secret, t.body)`), sent once inline and
   retried by the background job at 1m, 5m, 30m, 2h, 12h, then marked dead (manual retry available).
-  On Cloudflare that job runs every 15 minutes, so a 1-minute or 5-minute retry waits for the next
+  On Cloudflare that job runs hourly, so a 1-minute, 5-minute, or 30-minute retry waits for the next
   run. Production requires https endpoints.
 - Workflows trigger on the same events; conditions are ANDed; runs are idempotent per
   (workflow, event); events caused by workflow actions don't trigger workflows (no loops).
